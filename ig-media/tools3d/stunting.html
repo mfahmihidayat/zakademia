@@ -1,0 +1,114 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:F;font-weight:700;src:url(fraunces-latin-700-normal.woff2)}
+@font-face{font-family:F;font-weight:600;src:url(fraunces-latin-600-normal.woff2)}
+@font-face{font-family:I;font-weight:600;src:url(instrument-sans-latin-600-normal.woff2)}
+@font-face{font-family:I;font-weight:700;src:url(instrument-sans-latin-700-normal.woff2)}
+*{margin:0;box-sizing:border-box}
+body{width:1080px;height:1920px;overflow:hidden;background:#FFFBEA;font-family:I;color:#064E3B;position:relative}
+canvas{position:absolute;inset:0}
+.ov{position:absolute;inset:0;pointer-events:none}
+.brand{position:absolute;left:80px;top:110px;display:flex;gap:16px;align-items:center}
+.brand img{height:92px}.pill{height:70px;padding:0 28px;border-radius:35px;background:#064E3B;color:#FFCF55;font-weight:700;font-size:32px;display:flex;align-items:center}
+.blk{position:absolute;left:80px;right:80px;top:270px}
+.eb{font-size:34px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#A86F00}
+.h{font-family:F;font-weight:700;font-size:104px;line-height:1.04;letter-spacing:-.02em;margin-top:18px}
+.h em{font-style:italic;font-weight:600;color:#A86F00}
+.big{font-family:F;font-weight:700;font-size:300px;line-height:.95;letter-spacing:-.04em}
+.big small{font-size:150px}
+.w{display:inline-block;opacity:0;transform:translateY(60px)}
+.src{position:absolute;left:80px;right:80px;bottom:150px;font-size:30px;font-weight:600;color:#355F50}
+.foot{position:absolute;left:80px;right:80px;bottom:70px;display:flex;justify-content:space-between;font-size:30px;font-weight:600;color:#355F50}
+.foot b{color:#064E3B}
+.lab{position:absolute;font-family:I;font-weight:700;font-size:40px;color:#064E3B;transform:translate(-50%,-100%);text-align:center;white-space:nowrap;opacity:0}
+.lab span{display:block;font-size:28px;color:#355F50;font-weight:600}
+.band{position:absolute;left:0;right:0;bottom:0;height:40px;background:#064E3B}
+</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<div class="ov">
+ <div class="brand"><img src="logo-color.png"><div class="pill">ZakaStat</div></div>
+ <div class="blk" id="b0"><div class="eb">Prevalensi stunting nasional</div><div class="big" id="num">0<small>%</small></div></div>
+ <div class="blk" id="b1"><div class="eb">SSGI 2024</div><div class="h">Turun dari <em>21,5%</em> pada 2023.</div></div>
+ <div class="blk" id="b2"><div class="eb">Target pemerintah</div><div class="h"><em>14,2%</em> pada 2029.</div></div>
+ <div class="blk" id="b3"><div class="eb">Sekitar 1 dari 5 balita</div><div class="h">Zakat ikut menjangkau <em>keluarga rentan.</em></div></div>
+ <div class="blk" id="b4"><div class="eb">Hari Gizi Nasional · 25 Januari</div><div class="h">Cegah stunting sejak <em>1.000 hari pertama.</em></div></div>
+ <div class="lab" id="l0">21,5%<span>2023</span></div>
+ <div class="lab" id="l1">19,8%<span>2024</span></div>
+ <div class="lab" id="l2">14,2%<span>target 2029</span></div>
+ <div class="src" id="src">Sumber -- SSGI 2024, Kementerian Kesehatan</div>
+ <div class="foot"><span>zakademia.com</span><b>@zakademia.official</b></div>
+ <div class="band"></div>
+</div>
+<script src="node_modules/three/build/three.min.js"></script>
+<script>
+const W=1080,H=1920,D=22;
+const ren=new THREE.WebGLRenderer({canvas:document.getElementById('c'),antialias:true,preserveDrawingBuffer:true,alpha:true});
+ren.setSize(W,H,false);ren.setClearColor(0xFFFBEA,1);ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;
+ren.outputEncoding=THREE.sRGBEncoding;
+const sc=new THREE.Scene();sc.fog=new THREE.Fog(0xFFFBEA,26,60);
+const cam=new THREE.PerspectiveCamera(32,W/H,.1,200);
+sc.add(new THREE.HemisphereLight(0xfff6dd,0xd8c79a,.75));
+const sun=new THREE.DirectionalLight(0xffffff,.85);sun.position.set(6,14,10);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-12,right:12,top:12,bottom:-12});sc.add(sun);
+const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.45,metalness:.05},o));
+// floor
+const fl=new THREE.Mesh(new THREE.CircleGeometry(30,64),M(0xFFF3C8,{roughness:1}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;sc.add(fl);
+// bars
+const barG=new THREE.BoxGeometry(1.6,1,1.6);barG.translate(0,.5,0);
+const vals=[21.5,19.8,14.2],xs=[-2.6,0,2.6];
+const bars=vals.map((v,i)=>{const m=new THREE.Mesh(barG,i==2?M(0xF3B73F,{transparent:true,opacity:.35}):M(i==1?0x064E3B:0x6FAF78));m.position.x=xs[i];m.castShadow=true;m.receiveShadow=true;m.scale.y=.001;sc.add(m);return m});
+const edge=new THREE.LineSegments(new THREE.EdgesGeometry(barG),new THREE.LineBasicMaterial({color:0xA86F00}));bars[2].add(edge);
+// people (5 figures)
+const people=new THREE.Group();sc.add(people);
+const figs=[];for(let i=0;i<5;i++){const g=new THREE.Group();const gold=i==2;
+ const body=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.7,8,16),M(gold?0xF3B73F:0x6FAF78));body.position.y=.8;body.castShadow=true;
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.36,24,16),M(gold?0xF3B73F:0x6FAF78));head.position.y=1.85;head.castShadow=true;
+ g.add(body,head);g.position.set((i-2)*1.35,0,6);g.scale.setScalar(.001);people.add(g);figs.push(g)}
+// gold particles (coins)
+const N=140,coinG=new THREE.CylinderGeometry(.13,.13,.04,20);coinG.rotateX(Math.PI/2);
+const coins=new THREE.InstancedMesh(coinG,M(0xD4A84B,{metalness:.6,roughness:.3}),N);coins.castShadow=true;sc.add(coins);
+const rnd=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(7);
+const P=[...Array(N)].map(()=>({x:(rnd()-.5)*16,y:rnd()*4+.4,z:(rnd()-.5)*10-3,s:rnd()*6.28,v:.3+rnd()*.6,k:rnd()}));
+const dm=new THREE.Object3D();
+const ease=x=>x<0?0:x>1?1:1-Math.pow(1-x,3), eio=x=>x<0?0:x>1?1:x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const lerp=(a,b,t)=>a+(b-a)*t;
+const blocks=[[0,4.5],[4.5,9],[9,13.5],[13.5,18],[18,22]];
+// split headings into words once
+document.querySelectorAll('.h,.eb').forEach(el=>{el.innerHTML=el.innerHTML.replace(/(<em>.*?<\/em>|[^\s<]+)/g,'<span class="w">$1</span>')});
+const keys=[ // camera keyframes [t, pos, target]
+ [0,[0,6,31],[0,5.6,0]],[4.5,[7,7,28],[0,5.4,0]],[9,[-6,7,28],[1,5.4,0]],[13.5,[0,5,25],[0,4.1,5]],[18,[0,5.5,27],[0,4.2,4]],[22,[0,6,29],[0,4.3,4]]];
+function camAt(t){let i=0;while(i<keys.length-2&&t>keys[i+1][0])i++;const [t0,p0,q0]=keys[i],[t1,p1,q1]=keys[i+1];const u=eio((t-t0)/(t1-t0));
+ cam.position.set(lerp(p0[0],p1[0],u),lerp(p0[1],p1[1],u),lerp(p0[2],p1[2],u));cam.lookAt(lerp(q0[0],q1[0],u),lerp(q0[1],q1[1],u),lerp(q0[2],q1[2],u))}
+const SC=.28; // bar height per percent
+window.frame=t=>{
+ camAt(t);cam.updateMatrixWorld();
+ // bars grow
+ bars[0].scale.y=Math.max(.001,vals[0]*SC*ease((t-.3)/1.6));
+ bars[1].scale.y=Math.max(.001,vals[1]*SC*ease((t-.6)/1.8));
+ bars[2].scale.y=Math.max(.001,vals[2]*SC*ease((t-9.3)/1.4));
+ const fade=1-ease((t-13.2)/.8);bars.forEach(b=>{b.visible=fade>.02&&b.scale.y>.02;b.position.y=0});
+ bars.forEach((b,i)=>{b.material.opacity=i==2?.35*fade:1;b.material.transparent=true;if(i<2)b.material.opacity=fade});
+ edge.material.opacity=fade;edge.material.transparent=true;
+ // labels projected
+ [0,1,2].forEach(i=>{const el=document.getElementById('l'+i);const show=i<2?(t>4.6&&t<13.4):(t>10.2&&t<13.4);
+  const v=new THREE.Vector3(xs[i],bars[i].scale.y+.3,0).project(cam);el.style.left=((v.x+1)/2*W)+'px';el.style.top=((1-v.y)/2*H)+'px';
+  el.style.opacity=show?Math.min(1,ease((t-(i<2?4.6:10.2))/.5))*fade:0});
+ // people
+ figs.forEach((g,i)=>{const e=ease((t-13.8-i*.12)/.6);g.scale.setScalar(Math.max(.001,e));g.position.y=Math.abs(Math.sin((t-13.8)*3+i))*.15*e});
+ people.visible=t>13.5;
+ // coins: ambient float; in block 3 they stream toward gold figure, at end rise
+ for(let i=0;i<N;i++){const p=P[i];let x=p.x,y=p.y+Math.sin(t*p.v+p.s)*.25,z=p.z;
+  const a=ease((t-14.6-p.k*1.5)/1.6);if(a>0){const tx=(p.k-.5)*6.8,ty=2.6+Math.sin(p.s)*.4,tz=6;x=lerp(x,tx,a);y=lerp(y,ty+ (1-a)*2,a);z=lerp(z,tz,a)}
+  const sc0=t<.6?ease(t/.6):1;dm.position.set(x,y,z);dm.rotation.set(t*p.v*2+p.s,t*p.v+p.s,0);dm.scale.setScalar(sc0*(t>18?1-ease((t-18)/1)*.0:1));dm.updateMatrix();coins.setMatrixAt(i,dm.matrix)}
+ coins.instanceMatrix.needsUpdate=true;
+ ren.render(sc,cam);
+ // big number count-up
+ const n=19.8*ease((t-.3)/2.2);document.getElementById('num').innerHTML=n.toFixed(1).replace('.',',')+'<small>%</small>';
+ // text blocks
+ blocks.forEach(([a,b],i)=>{const el=document.getElementById('b'+i);const last=i==blocks.length-1;const out=last?0:ease((t-(b-.4))/.4);
+  el.style.opacity=t<a-.01?0:1-out;el.style.transform='translateY('+(-out*40)+'px)';
+  el.querySelectorAll('.w').forEach((w,k)=>{const e=ease((t-a-.1-k*.07)/.5);w.style.opacity=e;w.style.transform='translateY('+(1-e)*60+'px)'});
+  if(i==0){const e=ease((t-.2)/.6);document.getElementById('num').style.opacity=e*(1-out)}});
+ document.getElementById('src').style.opacity=t>4.5&&t<13.4?1:0;
+};
+window.frame(0);
+</script></body></html>
