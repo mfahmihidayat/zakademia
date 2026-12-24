@@ -1,0 +1,44 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body><script src="node_modules/three/build/three.min.js"></script><script>
+window.CFG={rubrik:'ZakaFlash',dur:26.2,
+blocks:[{a:0,b:4.25,eb:'1 Januari 2027',h:'2027,<br><em>tahun kebaikan yang terencana.</em>'},
+{a:4.25,b:10.97,eb:'Langkah 1',h:'Hitung <em>zakatmu.</em>'},
+{a:10.97,b:16.6,eb:'Langkah 2',h:'Tetapkan <em>target sedekah.</em>'},
+{a:16.6,b:20.97,eb:'Langkah 3',h:'Pilih <em>lembaga resmi.</em>'},
+{a:20.97,b:26.2,eb:'Selamat Tahun Baru 2027',h:'Niatkan, rencanakan, <em>tunaikan.</em>'}],
+cams:[[0,[-6.75,5,19],[-6.75,4.2,0]],[3.7,[-6.2,5.2,17.5],[-6.75,4.1,0]],[4.6,[-2.25,5,18.5],[-2.25,4.1,0]],[10.4,[-2.6,5.4,17],[-2.25,4,0]],[11.3,[2.25,5,18.5],[2.25,4.1,0]],[16.1,[2.6,5.4,17],[2.25,4,0]],[16.9,[6.75,5,18.5],[6.75,4.1,0]],[20.4,[6.3,5.4,17],[6.75,4,0]],[21.6,[0,8,46],[0,6.6,0]],[26.2,[0,8.5,50],[0,6.8,0]]],
+build({THREE,sc,M,mesh,ease,lerp,canvasTex}){
+ const X=[-6.75,-2.25,2.25,6.75];
+ // kalender
+ const tex=canvasTex((g,w,h)=>{g.fillStyle='#FFFBEA';g.fillRect(0,0,w,h);g.fillStyle='#064E3B';g.fillRect(0,0,w,150);g.fillStyle='#FFCF55';g.font='bold 92px serif';g.textAlign='center';g.fillText('JANUARI',w/2,110);g.fillStyle='#064E3B';g.font='bold 250px serif';g.fillText('2027',w/2,390);g.font='bold 60px sans-serif';g.fillStyle='#A86F00';g.fillText('Bismillah',w/2,470)});
+ const calM=[M(0xffffff),M(0xffffff),M(0x064E3B),M(0xffffff),new THREE.MeshStandardMaterial({map:tex,roughness:.6}),M(0xffffff)];
+ const cal=new THREE.Mesh(new THREE.BoxGeometry(3,3,.4),calM);cal.castShadow=true;cal.position.set(X[0],1.6,0);sc.add(cal);
+ for(const dx of[-.8,.8]){const r=mesh(new THREE.TorusGeometry(.18,.05,8,16),M(0xA86F00),X[0]+dx,3.15,0);cal.attach(r)}
+ // tumpukan koin
+ const cg=new THREE.CylinderGeometry(.42,.42,.12,28);const gm=M(0xD4A84B,{metalness:.55,roughness:.3});
+ const stacks=[[X[1]-1.1,9],[X[1],14],[X[1]+1.1,19]].map(([x,n])=>[...Array(n)].map((_,i)=>{const c=mesh(cg,gm,x,.06+i*.125,0);c.visible=false;return c}));
+ const bar=mesh(new THREE.BoxGeometry(1.3,.45,.6),M(0xF3B73F,{metalness:.6,roughness:.25}),X[1],.23,1.3);bar.scale.setScalar(.001);
+ // stoples
+ const jar=mesh(new THREE.CylinderGeometry(1.1,1.1,2.8,40,1,true),new THREE.MeshPhysicalMaterial({color:0xffffff,transparent:true,opacity:.28,roughness:.05,side:THREE.DoubleSide}),X[2],1.4,0);
+ const lid=mesh(new THREE.CylinderGeometry(1.15,1.15,.2,40),M(0x064E3B),X[2],2.9,0);
+ const fill=mesh(new THREE.CylinderGeometry(1.02,1.02,1,40),M(0xD4A84B,{metalness:.5,roughness:.35}),X[2],0,0);fill.scale.y=.001;
+ const fall=[...Array(14)].map(()=>mesh(cg,gm,X[2],6,0));
+ // lembaga
+ const bld=new THREE.Group();bld.position.set(X[3],0,0);sc.add(bld);
+ const add=(g,m,x,y,z)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;bld.add(o);return o};
+ add(new THREE.BoxGeometry(3.4,.3,2),M(0xE9E2C8),0,.15,0);
+ for(let i=0;i<4;i++)add(new THREE.CylinderGeometry(.17,.17,2,16),M(0xffffff),-1.2+i*.8,1.3,.6);
+ add(new THREE.BoxGeometry(3.2,1.8,1.2),M(0x6FAF78),0,1.2,-.2);
+ const roof=add(new THREE.ConeGeometry(2.1,1,4),M(0x064E3B),0,2.8,0);roof.rotation.y=Math.PI/4;roof.scale.z=.6;
+ const badge=mesh(new THREE.CylinderGeometry(.6,.6,.15,32),M(0xF3B73F,{metalness:.5}),X[3]+1.6,3.6,1);badge.rotation.x=Math.PI/2;
+ const ck=canvasTex((g,w,h)=>{g.fillStyle='#F3B73F';g.fillRect(0,0,w,h);g.strokeStyle='#064E3B';g.lineWidth=60;g.lineCap='round';g.beginPath();g.moveTo(130,270);g.lineTo(220,370);g.lineTo(390,160);g.stroke()},512,512);
+ const face=mesh(new THREE.CircleGeometry(.58,32),new THREE.MeshBasicMaterial({map:ck}),X[3]+1.6,3.6,1.08);
+ return t=>{
+  const c=ease(t/1.2);cal.scale.setScalar(Math.max(.001,c));cal.rotation.y=(1-c)*1.5+Math.sin(t*.8)*.08;
+  stacks.forEach((s,k)=>s.forEach((o,i)=>{const st=4.6+k*.6+i*.06;const e=ease((t-st)/.35);o.visible=e>0;o.position.y=.06+i*.125+(1-e)*3}));
+  bar.scale.setScalar(Math.max(.001,ease((t-8.2)/.6)));
+  const lv=ease((t-11.8)/3.8);fill.scale.y=Math.max(.001,lv*2.3);fill.position.y=lv*2.3/2+.02;
+  fall.forEach((o,i)=>{const st=11.6+i*.27;const u=(t-st)/.9;o.visible=u>0&&u<1;o.position.y=lerp(6,.3+lv*2.3,ease(u));o.rotation.x=t*5+i});
+  const b=ease((t-16.9)/1);bld.scale.setScalar(Math.max(.001,b));
+  const bd=ease((t-18.4)/.6);badge.scale.setScalar(Math.max(.001,bd));face.scale.setScalar(Math.max(.001,bd));badge.rotation.z=(1-bd)*4;
+ }}};
+</script><script src="engine.js"></script></body></html>

@@ -1,0 +1,27 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body><script src="node_modules/three/build/three.min.js"></script><script>
+window.CFG={rubrik:'ZakaTips',dur:24.6,
+blocks:[{a:0,b:2.52,eb:'Ramadan 1448 H',h:'30 hari<br><em>menuju Ramadan.</em>'},
+{a:2.52,b:7.98,eb:'Pekan 1',h:'Lunasi <em>utang puasa.</em>'},
+{a:7.98,b:12.76,eb:'Pekan 2',h:'Hitung <em>zakat mal.</em>'},
+{a:12.76,b:17.42,eb:'Pekan 3',h:'Rencanakan <em>zakat fitrah.</em>'},
+{a:17.42,b:20.96,eb:'Pekan 4',h:'Siapkan <em>anggaran sedekah.</em>'},
+{a:20.96,b:24.6,eb:'Simpan postingan ini',h:'Centang <em>satu per satu.</em>'}],
+cams:[[0,[0,4.6,31],[0,4.6,0]],[2.6,[-3.5,4.6,28],[0,4.5,0]],[8,[3.5,4.6,28],[0,4.5,0]],[12.8,[-3.5,4.6,28],[0,4.5,0]],[17.4,[3.5,4.6,28],[0,4.5,0]],[21,[0,5,30],[0,5.2,0]],[24.6,[0,5.2,32],[0,5.3,0]]],
+build({THREE,sc,M,mesh,ease,lerp,canvasTex}){
+ const tiles=[],tg=new THREE.BoxGeometry(.82,.82,.16);
+ const num=n=>canvasTex((g,w,h)=>{g.fillStyle='#FFFBEA';g.fillRect(0,0,w,h);g.fillStyle='#064E3B';g.font='bold 120px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(n,w/2,h/2+6)},256,256);
+ const done=canvasTex((g,w,h)=>{g.fillStyle='#064E3B';g.fillRect(0,0,w,h);g.strokeStyle='#FFCF55';g.lineWidth=26;g.lineCap='round';g.beginPath();g.moveTo(70,135);g.lineTo(110,180);g.lineTo(190,85);g.stroke()},256,256);
+ for(let d=0;d<30;d++){const r=Math.floor(d/7),c=d%7;const side=M(0xE9E2C8);
+  const m=new THREE.Mesh(tg,[side,side,side,side,new THREE.MeshStandardMaterial({map:num(d+1),roughness:.7}),new THREE.MeshStandardMaterial({map:done,roughness:.6})]);
+  m.position.set((c-3)*.98,4.5-r*.98,0);m.castShadow=true;sc.add(m);tiles.push(m)}
+ const week=d=>Math.floor(d/7);const ws=[2.8,8.3,13.1,17.7]; // waktu mulai tiap pekan
+ const moon=mesh(new THREE.TorusGeometry(1.1,.32,16,48,Math.PI*1.25),M(0xF3B73F,{metalness:.5,roughness:.3,emissive:0x5a3c00,emissiveIntensity:.25}),0,8.2,-.5);moon.rotation.z=-.4;
+ const star=mesh(new THREE.OctahedronGeometry(.28),M(0xFFCF55,{emissive:0x806000,emissiveIntensity:.3}),1.2,9,-.4);
+ return t=>{
+  tiles.forEach((m,d)=>{const pop=ease((t-.15-d*.03)/.4);m.scale.setScalar(Math.max(.001,pop));
+   const w=Math.min(week(d),3);const st=ws[w]+(d-w*7)*.38;const f=ease((t-st)/.45);m.rotation.y=f*Math.PI;m.position.z=Math.sin(f*Math.PI)*.6});
+  const mo=ease((t-21.1)/1.4);moon.position.y=lerp(1,6.4,mo);moon.scale.setScalar(Math.max(.001,mo));moon.rotation.y=t*.4;
+  star.position.y=lerp(1,7.2,mo);star.scale.setScalar(Math.max(.001,mo));star.rotation.y=t*1.5;
+  tiles.forEach(m=>{m.position.y+=0});
+ }}};
+</script><script src="engine.js"></script></body></html>
