@@ -110,5 +110,7 @@ window.frame=t=>{
   if(i==0){const e=ease((t-.2)/.6);document.getElementById('num').style.opacity=e*(1-out)}});
  document.getElementById('src').style.opacity=t>4.5&&t<13.4?1:0;
 };
+const _f=window.frame;const OB=[0,4.5,9,13.5,18,22],NB=[0,6.9,11.1,16.3,23.2,28.8];
+window.frame=t=>{let i=0;while(i<4&&t>NB[i+1])i++;const u=(t-NB[i])/(NB[i+1]-NB[i]);_f(OB[i]+u*(OB[i+1]-OB[i]))};
 window.frame(0);
 </script></body></html>
